@@ -1,0 +1,32 @@
+const TelegramBot = require('node-telegram-bot-api');
+const express = require('express');
+
+// এখানে তোমার আসল টোকেন বসানো হলো
+const token = "8210562082:AAGfrVu2ywoz27G-LnPH-8yMLFp8knOGuUw";
+const bot = new TelegramBot(token);
+
+const app = express();
+app.use(express.json());
+
+// Webhook set
+app.post(`/bot${token}`, (req, res) => {
+  bot.processUpdate(req.body);
+  res.sendStatus(200);
+});
+
+// Start command
+bot.onText(/\/start/, (msg) => {
+  bot.sendMessage(msg.chat.id, "👋 স্বাগতম! তোমার বট ঠিকমতো কাজ করছে।");
+});
+
+// Normal message
+bot.on('message', (msg) => {
+  if (msg.text !== "/start") {
+    bot.sendMessage(msg.chat.id, "📩 তুমি লিখেছো: " + msg.text);
+  }
+});
+
+// Server start
+app.listen(3000, () => {
+  console.log("Bot is running");
+});
